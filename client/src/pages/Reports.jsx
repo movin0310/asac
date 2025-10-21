@@ -14,7 +14,45 @@ export default function Reports({ user }) {
   const handleGenerateReport = async () => {
     setLoading(true)
     try {
-      alert('Report generation feature will be implemented with PDF export.')
+      let url = ''
+      let filename = ''
+      
+      if (reportType === 'monthly_baptism') {
+        url = `/api/reports/monthly-baptism?month=${params.month}&year=${params.year}`
+        filename = `monthly_baptism_${params.month}_${params.year}.pdf`
+      } else if (reportType === 'annual_parish') {
+        if (!params.parish) {
+          alert('Please enter parish name')
+          setLoading(false)
+          return
+        }
+        url = `/api/reports/annual-parish?parish=${encodeURIComponent(params.parish)}&year=${params.year}`
+        filename = `parish_report_${params.parish}_${params.year}.pdf`
+      } else if (reportType === 'family_records') {
+        if (!params.familyName) {
+          alert('Please enter family name')
+          setLoading(false)
+          return
+        }
+        url = `/api/reports/family?family_name=${encodeURIComponent(params.familyName)}`
+        filename = `family_report_${params.familyName}.pdf`
+      }
+      
+      const response = await axios.get(url, {
+        responseType: 'blob'
+      })
+      
+      const blob = new Blob([response.data], { type: 'application/pdf' })
+      const downloadUrl = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = downloadUrl
+      link.download = filename
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.URL.revokeObjectURL(downloadUrl)
+      
+      alert('Report downloaded successfully!')
     } catch (error) {
       console.error('Error generating report:', error)
       alert('Error generating report. Please try again.')
@@ -116,10 +154,7 @@ export default function Reports({ user }) {
             disabled={loading}
             className="btn-primary"
           >
-            {loading ? 'Generating...' : 'Generate Report / அறிக்கை உருவாக்கு'}
-          </button>
-          <button className="btn-secondary">
-            Export to PDF / PDF ஆக ஏற்றுமதி
+            {loading ? 'Generating...' : 'Generate & Download PDF / PDF பதிவிறக்கு'}
           </button>
         </div>
 

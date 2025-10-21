@@ -55,6 +55,27 @@ export default function DeathList({ user }) {
     }
   }
 
+  const handleDownloadCertificate = async (id, deceasedName) => {
+    try {
+      const response = await axios.get(`/api/death/${id}/certificate`, {
+        responseType: 'blob'
+      })
+      
+      const blob = new Blob([response.data], { type: 'application/pdf' })
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `death_certificate_${deceasedName}.pdf`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.URL.revokeObjectURL(url)
+    } catch (error) {
+      console.error('Error downloading certificate:', error)
+      alert('Error downloading certificate. Please try again.')
+    }
+  }
+
   const handleSearch = (e) => {
     e.preventDefault()
     setPagination({ ...pagination, page: 1 })
@@ -131,12 +152,12 @@ export default function DeathList({ user }) {
                       {record.parish}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      <Link
-                        to={`/death/${record.id}`}
-                        className="text-indigo-600 hover:text-indigo-900 mr-4"
+                      <button
+                        onClick={() => handleDownloadCertificate(record.id, record.deceased_name)}
+                        className="text-green-600 hover:text-green-900 mr-4"
                       >
-                        View
-                      </Link>
+                        Certificate
+                      </button>
                       {user.role === 'admin' && (
                         <button
                           onClick={() => handleDelete(record.id)}
