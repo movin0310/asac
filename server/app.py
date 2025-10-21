@@ -457,4 +457,4 @@ if __name__ == '__main__':
             db.session.commit()
             print("Created default admin user: admin/admin123")
     
-    app.run(host='0.0.0.0', port=5001, debug=True)
+    app.run(host='0.0.0.0', port=8000, debug=True)
