@@ -1,0 +1,17 @@
+I want to build an application for key in the details of baptism and death records of a church. it should be light weight and cost effective to maintain(more of free tire). need a UI to enter data fields like name of the child, date of birth, baptism date, father name, mother name, street address, parish, village name, priest name, godfather, godmother, phone number,mail id, anbiam name, family name, birth place, birth certificate(doc), family card number, DB to store details. it should support english and tamil languages. it should be able to modify easily.
+
+1.  system should handle both birth and death records.
+b. I need search capabilitites by name, father name, anbiyam name, family name, year, date, father name/mother name as well. I can enhance further. app should be able to generate report as well. it should print the certificate when asked for the certificate by the user.
+c. I need admin, data entry clerk, viewer these three user types
+2. show both English and Tamil languages simultaneously. b. I need Tamil text input support for names and addresses
+3. there Should be data validation (required fields, date formats)
+
+4. I need the ability to generate reports and export data. It should be printable from the app also downloadable pdf if the user clicks on download button. currently I do not have any format /layout for certificate
+
+5. cetificates files can be any of those three formats(PDF/JPG/PNG). max file size should be 5MB
+
+6. I need authentication and authorization. simple username/password is good. admin only can delete records, data entry clerk can enter, and viewer can only view and download report are the roles.
+
+I require multi user support.
+
+Additionally this application should be capable of handling multi-parish, multi diocese. need to include diocese in the input which can be a select box(Chingleput,Coimbatore,Dharmapuri,Dindigul,Kottar,Kumbakonam,Kuzhithurai,Madras - Mylapore,Madurai,Madurai,Ootacamund,Palayamkottai,Pondicherry - Cuddalore,Salem,Sivagangai,Thanjavur,Tiruchirapalli,Tuticorin,Vellore) stored in DB. include family card number, death date
