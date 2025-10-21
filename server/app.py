@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, send_from_directory, send_file
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 from flask_cors import CORS
@@ -7,6 +7,14 @@ from werkzeug.utils import secure_filename
 from datetime import datetime
 import os
 from dotenv import load_dotenv
+from pdf_generator import (
+    create_baptism_certificate, 
+    create_death_certificate,
+    create_monthly_baptism_report,
+    create_parish_annual_report,
+    create_family_report
+)
+import io
 
 load_dotenv()
 
@@ -432,6 +440,108 @@ def death_record(id):
         db.session.delete(record)
         db.session.commit()
         return jsonify({'success': True})
+
+@app.route('/api/baptism/<int:id>/certificate', methods=['GET'])
+@login_required
+def baptism_certificate(id):
+    record = BaptismRecord.query.get_or_404(id)
+    pdf = create_baptism_certificate(record)
+    
+    return send_file(
+        io.BytesIO(pdf),
+        mimetype='application/pdf',
+        as_attachment=True,
+        download_name=f'baptism_certificate_{id}.pdf'
+    )
+
+@app.route('/api/death/<int:id>/certificate', methods=['GET'])
+@login_required
+def death_certificate(id):
+    record = DeathRecord.query.get_or_404(id)
+    pdf = create_death_certificate(record)
+    
+    return send_file(
+        io.BytesIO(pdf),
+        mimetype='application/pdf',
+        as_attachment=True,
+        download_name=f'death_certificate_{id}.pdf'
+    )
+
+@app.route('/api/reports/monthly-baptism', methods=['GET'])
+@login_required
+def monthly_baptism_report():
+    month = request.args.get('month', type=int)
+    year = request.args.get('year', type=int)
+    
+    if not month or not year:
+        return jsonify({'error': 'Month and year are required'}), 400
+    
+    records = BaptismRecord.query.filter(
+        db.extract('month', BaptismRecord.baptism_date) == month,
+        db.extract('year', BaptismRecord.baptism_date) == year
+    ).all()
+    
+    pdf = create_monthly_baptism_report(month, year, records)
+    
+    return send_file(
+        io.BytesIO(pdf),
+        mimetype='application/pdf',
+        as_attachment=True,
+        download_name=f'monthly_baptism_{month}_{year}.pdf'
+    )
+
+@app.route('/api/reports/annual-parish', methods=['GET'])
+@login_required
+def annual_parish_report():
+    parish = request.args.get('parish')
+    year = request.args.get('year', type=int)
+    
+    if not parish or not year:
+        return jsonify({'error': 'Parish and year are required'}), 400
+    
+    baptism_count = BaptismRecord.query.filter(
+        BaptismRecord.parish.ilike(f'%{parish}%'),
+        db.extract('year', BaptismRecord.baptism_date) == year
+    ).count()
+    
+    death_count = DeathRecord.query.filter(
+        DeathRecord.parish.ilike(f'%{parish}%'),
+        db.extract('year', DeathRecord.death_date) == year
+    ).count()
+    
+    pdf = create_parish_annual_report(parish, year, baptism_count, death_count)
+    
+    return send_file(
+        io.BytesIO(pdf),
+        mimetype='application/pdf',
+        as_attachment=True,
+        download_name=f'parish_report_{parish}_{year}.pdf'
+    )
+
+@app.route('/api/reports/family', methods=['GET'])
+@login_required
+def family_report():
+    family_name = request.args.get('family_name')
+    
+    if not family_name:
+        return jsonify({'error': 'Family name is required'}), 400
+    
+    baptism_records = BaptismRecord.query.filter(
+        BaptismRecord.family_name.ilike(f'%{family_name}%')
+    ).all()
+    
+    death_records = DeathRecord.query.filter(
+        DeathRecord.family_name.ilike(f'%{family_name}%')
+    ).all()
+    
+    pdf = create_family_report(family_name, baptism_records, death_records)
+    
+    return send_file(
+        io.BytesIO(pdf),
+        mimetype='application/pdf',
+        as_attachment=True,
+        download_name=f'family_report_{family_name}.pdf'
+    )
 
 @app.route('/api/init', methods=['POST'])
 def initialize_database():
